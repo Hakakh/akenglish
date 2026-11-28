@@ -53,7 +53,7 @@ export function showStart(data) {
 function session(data, queue, mode) {
   // Tra phiên âm và từ loại của từng từ trong câu từ các mục từ vựng của bài
   const dict = new Map(data.items.filter(i => tokenize(i.en).length === 1).map(i => [norm(i.en), i]));
-  const stats = { done: 0, right: 0, errors: 0, combo: 0, best: 0, review: new Set(), start: Date.now() };
+  const stats = { done: 0, right: 0, errors: 0, combo: 0, best: 0, review: new Set(), skipped: new Set(), start: Date.now() };
   let index = 0, solved = false, ctrlAlone = false, recog = null, current;
 
   const el = {
@@ -123,7 +123,7 @@ function session(data, queue, mode) {
     el.actions.replaceChildren(
       h('button', { onclick: () => { speak(item.en); el.stage.querySelector('.typing')?.focus(); } }, '🔊 Nghe ', h('kbd', {}, 'Ctrl')),
       h('button', { onclick: current.peek }, 'Hiện đáp án ', mode !== 'speak' && h('kbd', {}, 'Tab')),
-      h('button', { onclick: () => { if (current.clean) mistake(); next(); } }, 'Bỏ qua →'));
+      h('button', { onclick: () => { stats.skipped.add(current.item); if (current.clean) mistake(); next(); } }, 'Bỏ qua →'));
     el.stage.querySelector('.typing')?.focus();
     speak(item.en);
   }
@@ -239,9 +239,13 @@ function session(data, queue, mode) {
     stop();
     const total = stats.right + stats.errors;
     const review = queue.filter(i => stats.review.has(i));
+    const skipped = queue.filter(i => stats.skipped.has(i));
     const tile = (v, l) => h('div', {}, h('b', {}, v), h('small', {}, l));
     mount(h('section', { class: 'card start' },
       h('h1', {}, 'Kết quả'), h('p', { class: 'muted' }, data.title),
+      skipped.length ? h('div', { class: 'warn' }, h('strong', {}, `Đã bỏ qua: ${skipped.length}/${queue.length} mục`),
+        h('ul', { class: 'review' }, skipped.map(i => h('li', {}, h('b', { lang: 'en' }, i.en), h('span', {}, i.vi)))))
+        : h('p', { class: 'good' }, 'Đã bỏ qua: 0 mục'),
       h('div', { class: 'tiles' },
         tile(`${stats.done}/${queue.length}`, 'mục hoàn thành'), tile(total ? `${Math.round(100 * stats.right / total)}%` : '–', 'chính xác'),
         tile(String(stats.best), 'combo cao nhất'), tile(fmt(Math.floor((Date.now() - stats.start) / 1000)), 'thời gian')),
