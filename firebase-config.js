@@ -1,12 +1,10 @@
-// DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY (xem README.md, bước 1).
-// Thay chữ null bằng đối tượng Firebase cung cấp, ví dụ:
-//
-// export const firebaseConfig = {
-//   apiKey: "...",
-//   authDomain: "ten-du-an.firebaseapp.com",
-//   projectId: "ten-du-an",
-//   appId: "..."
-// };
-//
-// Khi còn là null, app chạy ở "chế độ thử": bài chỉ lưu trên máy này.
-export const firebaseConfig = null;
+// Cấu hình Firebase của dự án akenglish.
+// Thông tin này công khai trên web là bình thường; dữ liệu được bảo vệ bằng firestore.rules.
+export const firebaseConfig = {
+  apiKey: "AIzaSyCjKIs1hJoiYSFTmLGmpqFgYmzawdRQ5YA",
+  authDomain: "akenglish.firebaseapp.com",
+  projectId: "akenglish",
+  storageBucket: "akenglish.firebasestorage.app",
+  messagingSenderId: "355320661787",
+  appId: "1:355320661787:web:db81f898012e04760bb5be"
+};
